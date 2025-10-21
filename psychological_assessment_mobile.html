@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>心理健康测评 | 移动端优化版</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            line-height: 1.6;
+            padding: 10px;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            padding: 20px 15px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 1.6rem;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        .subtitle {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            max-width: 100%;
+            margin: 0 auto;
+            line-height: 1.4;
+        }
+        
+        .progress-container {
+            background: #f0f0f0;
+            height: 8px;
+            width: 100%;
+            position: relative;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #6a11cb, #2575fc);
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 0 4px 4px 0;
+        }
+        
+        .progress-text {
+            position: absolute;
+            right: 10px;
+            top: -20px;
+            font-size: 0.75rem;
+            color: #666;
+        }
+        
+        .content {
+            padding: 20px 15px;
+        }
+        
+        .page {
+            display: none;
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        .question-container {
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            background: #f9f9f9;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .question-number {
+            font-size: 0.8rem;
+            color: #6a11cb;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .question-text {
+            font-size: 1rem;
+            margin-bottom: 15px;
+            font-weight: 500;
+            line-height: 1.4;
+        }
+        
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .option {
+            padding: 14px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            min-height: 52px;
+        }
+        
+        .option:hover {
+            border-color: #6a11cb;
+            background-color: #f9f7ff;
+        }
+        
+        .option.selected {
+            border-color: #6a11cb;
+            background-color: #f0ebff;
+        }
+        
+        .option input {
+            margin-right: 10px;
+            transform: scale(1.2);
+        }
+        
+        .option label {
+            font-size: 0.95rem;
+            line-height: 1.3;
+        }
+        
+        .buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+            gap: 10px;
+        }
+        
+        button {
+            padding: 14px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+            min-height: 50px;
+        }
+        
+        #prev-btn, #next-btn {
+            background: #f0f0f0;
+            color: #333;
+        }
+        
+        #prev-btn:hover, #next-btn:hover {
+            background: #e0e0e0;
+        }
+        
+        #submit-btn {
+            background: linear-gradient(135deg, #00b09b 0%, #96c93d 100%);
+            color: white;
+        }
+        
+        #submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 176, 155, 0.3);
+        }
+        
+        .result-container {
+            display: none;
+            padding: 20px 15px;
+            animation: fadeIn 0.8s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .result-title {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: #6a11cb;
+            text-align: center;
+        }
+        
+        .result-score {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #2575fc;
+            margin: 15px 0;
+            text-align: center;
+        }
+        
+        .score-visualization {
+            margin: 20px 0;
+            height: 30px;
+            background: #f0f0f0;
+            border-radius: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .score-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #6a11cb, #2575fc);
+            border-radius: 15px;
+            transition: width 1s ease;
+        }
+        
+        .score-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+            font-size: 0.7rem;
+            color: #666;
+            flex-wrap: wrap;
+        }
+        
+        .score-labels span {
+            margin-bottom: 5px;
+            text-align: center;
+            flex: 1;
+            min-width: 70px;
+        }
+        
+        .result-description {
+            font-size: 1rem;
+            margin-bottom: 20px;
+            line-height: 1.5;
+            text-align: left;
+            background: #f9f7ff;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        
+        .dimensions-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .dimension-card {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            border-left: 4px solid #6a11cb;
+        }
+        
+        .dimension-title {
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+            color: #6a11cb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .dimension-score {
+            font-weight: bold;
+            color: #2575fc;
+            font-size: 0.9rem;
+        }
+        
+        .dimension-bar {
+            height: 6px;
+            background: #f0f0f0;
+            border-radius: 3px;
+            margin: 8px 0;
+            overflow: hidden;
+        }
+        
+        .dimension-progress {
+            height: 100%;
+            background: linear-gradient(90deg, #6a11cb, #2575fc);
+            border-radius: 3px;
+        }
+        
+        .dimension-description {
+            font-size: 0.85rem;
+            color: #666;
+            margin-top: 8px;
+        }
+        
+        .suggestions-container {
+            background: #f9f7ff;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+        
+        .suggestion-title {
+            font-size: 1.2rem;
+            margin-bottom: 12px;
+            color: #6a11cb;
+        }
+        
+        .suggestion-category {
+            margin-bottom: 15px;
+        }
+        
+        .category-title {
+            font-size: 1rem;
+            margin-bottom: 8px;
+            color: #2575fc;
+            display: flex;
+            align-items: center;
+        }
+        
+        .category-title i {
+            margin-right: 6px;
+            font-size: 1rem;
+        }
+        
+        .suggestion-list {
+            padding-left: 18px;
+        }
+        
+        .suggestion-list li {
+            margin-bottom: 6px;
+            line-height: 1.4;
+            font-size: 0.9rem;
+        }
+        
+        .action-plan {
+            margin-top: 20px;
+            background: #e8f4fd;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        
+        .action-title {
+            font-size: 1.1rem;
+            margin-bottom: 12px;
+            color: #2575fc;
+        }
+        
+        .action-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .action-item {
+            background: white;
+            padding: 12px;
+            border-radius: 6px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+        
+        .action-time {
+            font-weight: bold;
+            color: #6a11cb;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+        
+        .restart-btn {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ffa500 100%);
+            color: white;
+            margin-top: 15px;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+            width: 100%;
+            max-width: 200px;
+        }
+        
+        .restart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.3);
+        }
+        
+        footer {
+            text-align: center;
+            padding: 15px;
+            color: #666;
+            font-size: 0.8rem;
+            border-top: 1px solid #eee;
+            line-height: 1.4;
+        }
+        
+        .page-info {
+            text-align: center;
+            margin-bottom: 15px;
+            color: #666;
+            font-size: 0.8rem;
+        }
+        
+        /* 针对小屏幕的进一步优化 */
+        @media (max-width: 480px) {
+            body {
+                padding: 5px;
+            }
+            
+            .container {
+                border-radius: 8px;
+            }
+            
+            header {
+                padding: 15px 10px;
+            }
+            
+            h1 {
+                font-size: 1.4rem;
+            }
+            
+            .subtitle {
+                font-size: 0.85rem;
+            }
+            
+            .content {
+                padding: 15px 10px;
+            }
+            
+            .question-container {
+                padding: 12px;
+                margin-bottom: 15px;
+            }
+            
+            .question-text {
+                font-size: 0.95rem;
+            }
+            
+            .option {
+                padding: 12px 10px;
+                min-height: 48px;
+            }
+            
+            .option label {
+                font-size: 0.9rem;
+            }
+            
+            .buttons {
+                flex-direction: column;
+                gap: 8px;
+            }
+            
+            button {
+                min-height: 46px;
+            }
+            
+            .result-title {
+                font-size: 1.3rem;
+            }
+            
+            .result-score {
+                font-size: 2rem;
+            }
+            
+            .score-labels span {
+                font-size: 0.65rem;
+                min-width: 60px;
+            }
+            
+            .dimension-title {
+                font-size: 1rem;
+            }
+            
+            .suggestions-container, .action-plan {
+                padding: 15px;
+            }
+        }
+        
+        /* 针对横屏模式的优化 */
+        @media (max-height: 500px) and (orientation: landscape) {
+            .container {
+                max-height: 90vh;
+                overflow-y: auto;
+            }
+            
+            header {
+                padding: 10px 15px;
+            }
+            
+            h1 {
+                font-size: 1.3rem;
+                margin-bottom: 5px;
+            }
+            
+            .subtitle {
+                font-size: 0.8rem;
+            }
+            
+            .content {
+                padding: 10px 15px;
+            }
+            
+            .question-container {
+                padding: 10px;
+                margin-bottom: 10px;
+            }
+            
+            .option {
+                padding: 8px 10px;
+                min-height: 40px;
+            }
+        }
+        
+        /* 针对大屏幕手机的优化 */
+        @media (min-width: 414px) and (max-width: 767px) {
+            .container {
+                max-width: 95%;
+            }
+        }
+        
+        /* 防止iOS Safari的弹性滚动 */
+        .container {
+            -webkit-overflow-scrolling: touch;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>心理健康测评</h1>
+            <p class="subtitle">专为移动端优化，随时随地评估您的心理健康状况</p>
+        </header>
+        
+        <div class="progress-container">
+            <div class="progress-bar" id="progress-bar"></div>
+            <div class="progress-text" id="progress-text">0%</div>
+        </div>
+        
+        <div class="content">
+            <div id="question-section">
+                <!-- 问题页面将通过JavaScript动态生成 -->
+            </div>
+            
+            <div class="result-container" id="result-section">
+                <h2 class="result-title">您的测评结果</h2>
+                <div class="result-score" id="result-score">0分</div>
+                
+                <div class="score-visualization">
+                    <div class="score-bar" id="score-bar"></div>
+                </div>
+                <div class="score-labels">
+                    <span>优秀 (0-30)</span>
+                    <span>良好 (31-50)</span>
+                    <span>轻度困扰 (51-70)</span>
+                    <span>中度困扰 (71-90)</span>
+                    <span>较重困扰 (91-110)</span>
+                    <span>重度困扰 (111-150)</span>
+                </div>
+                
+                <div class="result-description" id="result-description"></div>
+                
+                <div class="dimensions-container" id="dimensions-container">
+                    <!-- 各维度分析将通过JavaScript动态生成 -->
+                </div>
+                
+                <div class="suggestions-container">
+                    <h3 class="suggestion-title">个性化改善建议</h3>
+                    <div id="suggestions-content">
+                        <!-- 建议将通过JavaScript动态生成 -->
+                    </div>
+                </div>
+                
+                <div class="action-plan">
+                    <h3 class="action-title">行动计划</h3>
+                    <div class="action-list" id="action-list">
+                        <!-- 行动计划将通过JavaScript动态生成 -->
+                    </div>
+                </div>
+                
+                <button class="restart-btn" id="restart-btn">重新测试</button>
+            </div>
+        </div>
+        
+        <footer>
+            <p>温馨提示：本测评仅供参考，不能替代专业心理咨询。如有需要，请寻求专业帮助。</p>
+        </footer>
+    </div>
+
+    <script>
+        // 生成30个测评问题（为移动端优化，减少问题数量）
+        function generateQuestions() {
+            const questionTemplates = [
+                "您感到情绪低落、沮丧或绝望的频率如何？",
+                "您对以往喜欢做的事情失去兴趣或乐趣的频率如何？",
+                "您感到疲劳或没有精力的频率如何？",
+                "您的食欲有明显变化（增加或减少）吗？",
+                "您感到难以集中注意力（如阅读或看电视时）的频率如何？",
+                "您对自己的评价如何？是否感到自己很失败或让家人失望？",
+                "您有睡眠问题（难以入睡、睡眠不安或睡得太多）吗？",
+                "您感到焦虑或紧张的频率如何？",
+                "您感到恐慌或害怕的频率如何？",
+                "您容易生气或发脾气的频率如何？",
+                "您对未来感到悲观或无望的频率如何？",
+                "您感到孤独或被孤立的频率如何？",
+                "您对社交活动感到不适或回避的频率如何？",
+                "您感到身体不适（如头痛、胃痛）但找不到明确原因的频率如何？",
+                "您感到心跳加速、呼吸困难的频率如何？",
+                "您感到肌肉紧张或身体僵硬的频率如何？",
+                "您有强迫性思维或行为的频率如何？",
+                "您有创伤性记忆闪回的频率如何？",
+                "您有回避与创伤相关的人、地点或活动的频率如何？",
+                "您感到过度警觉或容易受惊吓的频率如何？",
+                "您感到自我价值感低的频率如何？",
+                "您感到内疚或自责的频率如何？",
+                "您感到无助或无力的频率如何？",
+                "您感到生活没有意义的频率如何？",
+                "您有自伤或自杀念头的频率如何？",
+                "您感到工作或学习效率下降的频率如何？",
+                "您感到记忆力减退的频率如何？",
+                "您感到决策困难的频率如何？",
+                "您感到对日常活动失去兴趣的频率如何？",
+                "您感到生活节奏被打乱的频率如何？"
+            ];
+            
+            // 为每个问题分配维度
+            const dimensions = [
+                { id: 'emotion', name: '情绪健康', color: '#6a11cb', questions: [0, 1, 2, 3, 4, 7, 8, 9, 10] },
+                { id: 'self', name: '自我认知', color: '#2575fc', questions: [5, 20, 21, 22, 23, 25, 26, 27] },
+                { id: 'social', name: '社交关系', color: '#00b09b', questions: [11, 12, 28, 29] },
+                { id: 'stress', name: '压力管理', color: '#ff6b6b', questions: [13, 14, 15, 16, 17, 18, 19] },
+                { id: 'meaning', name: '生活意义', color: '#ffa500', questions: [24, 6] }
+            ];
+            
+            const questions = [];
+            const options = [
+                { text: "几乎没有", score: 0 },
+                { text: "偶尔", score: 1 },
+                { text: "经常", score: 2 },
+                { text: "几乎总是", score: 3 }
+            ];
+            
+            for (let i = 0; i < 30; i++) {
+                // 找到问题所属的维度
+                let dimension = dimensions.find(d => d.questions.includes(i));
+                
+                questions.push({
+                    text: questionTemplates[i],
+                    options: [...options],
+                    dimension: dimension ? dimension.id : 'general'
+                });
+            }
+            
+            return { questions, dimensions };
+        }
+
+        // 结果描述和建议
+        const results = [
+            {
+                scoreRange: [0, 18],
+                title: "心理健康状态优秀",
+                description: "根据您的回答，您目前处于非常健康的心理状态。您拥有良好的情绪调节能力，能够有效应对生活中的挑战，对生活充满热情和意义感。",
+                color: "#00b09b"
+            },
+            {
+                scoreRange: [19, 30],
+                title: "心理健康状态良好",
+                description: "根据您的回答，您目前处于良好的心理健康状态。您能够较好地应对生活中的压力，情绪总体稳定，但在某些方面可能偶尔感到困扰。",
+                color: "#2575fc"
+            },
+            {
+                scoreRange: [31, 42],
+                title: "轻度情绪困扰",
+                description: "根据您的回答，您目前有一些轻微的情绪困扰。这可能与近期生活中的压力事件有关，但您总体上能够应对，只是需要更多关注自己的心理健康。",
+                color: "#6a11cb"
+            },
+            {
+                scoreRange: [43, 54],
+                title: "中度情绪困扰",
+                description: "根据您的回答，您目前处于中等程度的情绪困扰状态。这些困扰可能已经对您的日常生活产生了一定影响，建议您采取积极措施来改善状况。",
+                color: "#ffa500"
+            },
+            {
+                scoreRange: [55, 66],
+                title: "较重情绪困扰",
+                description: "根据您的回答，您目前处于较为明显的情绪困扰状态。这些困扰可能已经显著影响了您的日常生活和功能，建议您寻求适当的支持和帮助。",
+                color: "#ff6b6b"
+            },
+            {
+                scoreRange: [67, 90],
+                title: "重度情绪困扰",
+                description: "根据您的回答，您目前处于严重的情绪困扰状态。这些症状可能已经严重影响了您的日常生活和功能，强烈建议您尽快寻求专业心理健康服务。",
+                color: "#dc3545"
+            }
+        ];
+
+        // 维度建议
+        const dimensionSuggestions = {
+            emotion: {
+                title: "情绪管理",
+                icon: "fas fa-heart",
+                suggestions: {
+                    low: [
+                        "继续保持积极的情绪调节策略",
+                        "定期进行情绪自我检查",
+                        "与亲友分享积极体验"
+                    ],
+                    medium: [
+                        "学习情绪识别和表达技巧",
+                        "尝试正念冥想练习",
+                        "建立健康的情绪宣泄渠道"
+                    ],
+                    high: [
+                        "考虑寻求专业情绪管理指导",
+                        "练习认知行为疗法技巧",
+                        "建立情绪危机应对计划"
+                    ]
+                }
+            },
+            self: {
+                title: "自我认知",
+                icon: "fas fa-user",
+                suggestions: {
+                    low: [
+                        "继续保持积极的自我对话",
+                        "定期进行自我反思和成长规划",
+                        "肯定自己的成就和价值"
+                    ],
+                    medium: [
+                        "练习自我接纳和自我同情",
+                        "识别并挑战负面自我评价",
+                        "建立个人成长目标"
+                    ],
+                    high: [
+                        "寻求专业帮助改善自我认知",
+                        "参与自我探索和心理成长活动",
+                        "建立支持性社交网络"
+                    ]
+                }
+            },
+            social: {
+                title: "社交关系",
+                icon: "fas fa-users",
+                suggestions: {
+                    low: [
+                        "继续保持健康的社交互动",
+                        "主动维护重要人际关系",
+                        "参与有益的社交活动"
+                    ],
+                    medium: [
+                        "学习有效沟通技巧",
+                        "练习设定健康的人际边界",
+                        "逐步扩大舒适社交圈"
+                    ],
+                    high: [
+                        "寻求社交技能培训或咨询",
+                        "加入支持性团体或社区",
+                        "练习逐步暴露于社交情境"
+                    ]
+                }
+            },
+            stress: {
+                title: "压力管理",
+                icon: "fas fa-tachometer-alt",
+                suggestions: {
+                    low: [
+                        "继续保持健康的生活节奏",
+                        "定期进行压力自我评估",
+                        "维持工作与生活的平衡"
+                    ],
+                    medium: [
+                        "学习时间管理和优先级设置",
+                        "练习放松技巧如深呼吸和渐进式肌肉放松",
+                        "建立健康的压力应对机制"
+                    ],
+                    high: [
+                        "寻求专业压力管理指导",
+                        "考虑调整生活或工作环境",
+                        "建立紧急压力缓解计划"
+                    ]
+                }
+            },
+            meaning: {
+                title: "生活意义",
+                icon: "fas fa-search",
+                suggestions: {
+                    low: [
+                        "继续保持对生活的热情和探索",
+                        "定期反思个人价值观和目标",
+                        "参与有意义的活动和项目"
+                    ],
+                    medium: [
+                        "探索新的兴趣和爱好",
+                        "设定短期和长期个人目标",
+                        "参与志愿服务或社区活动"
+                    ],
+                    high: [
+                        "寻求生命意义和目标的专业指导",
+                        "参与个人成长工作坊或课程",
+                        "建立日常意义感实践"
+                    ]
+                }
+            }
+        };
+
+        // 行动计划
+        const actionPlans = [
+            {
+                time: "立即行动",
+                actions: [
+                    "深呼吸5次，放松身心",
+                    "给自己一个积极的自我肯定",
+                    "联系一位信任的朋友或家人"
+                ]
+            },
+            {
+                time: "今天完成",
+                actions: [
+                    "进行15分钟的轻度运动",
+                    "记录3件感激的事情",
+                    "远离电子设备1小时"
+                ]
+            },
+            {
+                time: "本周计划",
+                actions: [
+                    "安排一次愉快的社交活动",
+                    "尝试一种新的放松技巧",
+                    "阅读一本心理健康相关书籍"
+                ]
+            },
+            {
+                time: "本月目标",
+                actions: [
+                    "建立规律的作息时间",
+                    "培养一个新的健康习惯",
+                    "参加一次心理健康讲座或工作坊"
+                ]
+            }
+        ];
+
+        // 初始化变量
+        let currentPage = 0;
+        const questionsPerPage = 3; // 移动端每页显示更少问题
+        const { questions, dimensions } = generateQuestions();
+        const totalPages = Math.ceil(questions.length / questionsPerPage);
+        let answers = new Array(questions.length).fill(null);
+        let totalScore = 0;
+        let dimensionScores = {};
+
+        // DOM元素
+        const questionSection = document.getElementById('question-section');
+        const progressBarEl = document.getElementById('progress-bar');
+        const progressTextEl = document.getElementById('progress-text');
+        const resultSection = document.getElementById('result-section');
+        const resultScoreEl = document.getElementById('result-score');
+        const scoreBarEl = document.getElementById('score-bar');
+        const resultDescriptionEl = document.getElementById('result-description');
+        const dimensionsContainerEl = document.getElementById('dimensions-container');
+        const suggestionsContentEl = document.getElementById('suggestions-content');
+        const actionListEl = document.getElementById('action-list');
+        const restartBtn = document.getElementById('restart-btn');
+
+        // 初始化测评
+        function initAssessment() {
+            createQuestionPages();
+            showPage(currentPage);
+            updateProgressBar();
+        }
+
+        // 创建问题页面
+        function createQuestionPages() {
+            questionSection.innerHTML = '';
+            
+            for (let pageIndex = 0; pageIndex < totalPages; pageIndex++) {
+                const pageEl = document.createElement('div');
+                pageEl.className = `page ${pageIndex === 0 ? 'active' : ''}`;
+                pageEl.id = `page-${pageIndex}`;
+                
+                // 添加页面信息
+                const pageInfoEl = document.createElement('div');
+                pageInfoEl.className = 'page-info';
+                pageInfoEl.textContent = `第 ${pageIndex + 1} 页，共 ${totalPages} 页`;
+                pageEl.appendChild(pageInfoEl);
+                
+                const startIndex = pageIndex * questionsPerPage;
+                const endIndex = Math.min(startIndex + questionsPerPage, questions.length);
+                
+                for (let i = startIndex; i < endIndex; i++) {
+                    const question = questions[i];
+                    const questionEl = document.createElement('div');
+                    questionEl.className = 'question-container';
+                    
+                    questionEl.innerHTML = `
+                        <div class="question-number">问题 ${i + 1}/${questions.length}</div>
+                        <h3 class="question-text">${question.text}</h3>
+                        <div class="options-container" id="options-${i}">
+                            <!-- 选项将通过JavaScript动态生成 -->
+                        </div>
+                    `;
+                    
+                    pageEl.appendChild(questionEl);
+                }
+                
+                // 添加导航按钮
+                const buttonsEl = document.createElement('div');
+                buttonsEl.className = 'buttons';
+                
+                buttonsEl.innerHTML = `
+                    <button id="prev-btn-${pageIndex}" ${pageIndex === 0 ? 'style="visibility: hidden;"' : ''}>上一页</button>
+                    <button id="next-btn-${pageIndex}" ${pageIndex === totalPages - 1 ? 'style="display: none;"' : ''}>下一页</button>
+                    <button id="submit-btn-${pageIndex}" ${pageIndex === totalPages - 1 ? '' : 'style="display: none;"'}>查看结果</button>
+                `;
+                
+                pageEl.appendChild(buttonsEl);
+                questionSection.appendChild(pageEl);
+                
+                // 为当前页面的问题添加选项
+                for (let i = startIndex; i < endIndex; i++) {
+                    addOptionsToQuestion(i);
+                }
+                
+                // 添加事件监听
+                const prevBtn = document.getElementById(`prev-btn-${pageIndex}`);
+                const nextBtn = document.getElementById(`next-btn-${pageIndex}`);
+                const submitBtn = document.getElementById(`submit-btn-${pageIndex}`);
+                
+                if (prevBtn) {
+                    prevBtn.addEventListener('click', () => {
+                        if (currentPage > 0) {
+                            currentPage--;
+                            showPage(currentPage);
+                            updateProgressBar();
+                        }
+                    });
+                }
+                
+                if (nextBtn) {
+                    nextBtn.addEventListener('click', () => {
+                        if (isPageComplete(pageIndex)) {
+                            currentPage++;
+                            showPage(currentPage);
+                            updateProgressBar();
+                        } else {
+                            alert('请完成本页所有问题后再继续');
+                        }
+                    });
+                }
+                
+                if (submitBtn) {
+                    submitBtn.addEventListener('click', () => {
+                        if (isPageComplete(pageIndex)) {
+                            submitAssessment();
+                        } else {
+                            alert('请完成本页所有问题后再提交');
+                        }
+                    });
+                }
+            }
+        }
+
+        // 为问题添加选项
+        function addOptionsToQuestion(questionIndex) {
+            const question = questions[questionIndex];
+            const optionsContainer = document.getElementById(`options-${questionIndex}`);
+            
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, optionIndex) => {
+                const optionEl = document.createElement('div');
+                optionEl.className = 'option';
+                if (answers[questionIndex] === optionIndex) {
+                    optionEl.classList.add('selected');
+                }
+                
+                optionEl.innerHTML = `
+                    <input type="radio" id="option-${questionIndex}-${optionIndex}" name="option-${questionIndex}" value="${optionIndex}" ${answers[questionIndex] === optionIndex ? 'checked' : ''}>
+                    <label for="option-${questionIndex}-${optionIndex}">${option.text}</label>
+                `;
+                
+                optionEl.addEventListener('click', () => {
+                    selectOption(questionIndex, optionIndex);
+                });
+                
+                optionsContainer.appendChild(optionEl);
+            });
+        }
+
+        // 选择选项
+        function selectOption(questionIndex, optionIndex) {
+            answers[questionIndex] = optionIndex;
+            addOptionsToQuestion(questionIndex); // 刷新选项显示
+            
+            // 自动保存到本地存储
+            localStorage.setItem('psychAssessmentAnswers', JSON.stringify(answers));
+            
+            // 更新进度条
+            updateProgressBar();
+        }
+
+        // 显示指定页面
+        function showPage(pageIndex) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            const currentPageEl = document.getElementById(`page-${pageIndex}`);
+            if (currentPageEl) {
+                currentPageEl.classList.add('active');
+            }
+        }
+
+        // 检查页面是否完成
+        function isPageComplete(pageIndex) {
+            const startIndex = pageIndex * questionsPerPage;
+            const endIndex = Math.min(startIndex + questionsPerPage, questions.length);
+            
+            for (let i = startIndex; i < endIndex; i++) {
+                if (answers[i] === null) {
+                    return false;
+                }
+            }
+            
+            return true;
+        }
+
+        // 更新进度条
+        function updateProgressBar() {
+            const answeredCount = answers.filter(answer => answer !== null).length;
+            const progress = (answeredCount / questions.length) * 100;
+            progressBarEl.style.width = `${progress}%`;
+            progressTextEl.textContent = `${Math.round(progress)}%`;
+        }
+
+        // 提交测评
+        function submitAssessment() {
+            // 计算总分和各维度分数
+            totalScore = 0;
+            dimensionScores = {};
+            
+            // 初始化维度分数
+            dimensions.forEach(dim => {
+                dimensionScores[dim.id] = { total: 0, count: 0 };
+            });
+            
+            // 计算分数
+            answers.forEach((answerIndex, questionIndex) => {
+                if (answerIndex !== null) {
+                    const questionScore = questions[questionIndex].options[answerIndex].score;
+                    totalScore += questionScore;
+                    
+                    // 计算维度分数
+                    const questionDimension = questions[questionIndex].dimension;
+                    if (dimensionScores[questionDimension]) {
+                        dimensionScores[questionDimension].total += questionScore;
+                        dimensionScores[questionDimension].count += 1;
+                    }
+                }
+            });
+            
+            // 显示结果
+            displayResults();
+            
+            // 切换到结果页面
+            questionSection.style.display = 'none';
+            resultSection.style.display = 'block';
+            
+            // 清除本地存储
+            localStorage.removeItem('psychAssessmentAnswers');
+        }
+
+        // 显示结果
+        function displayResults() {
+            // 显示总分
+            resultScoreEl.textContent = `${totalScore}分`;
+            
+            // 更新分数条
+            const scorePercentage = Math.min(totalScore / 90 * 100, 100);
+            scoreBarEl.style.width = `${scorePercentage}%`;
+            
+            // 找到对应的结果描述
+            let result = results[0];
+            for (let i = 0; i < results.length; i++) {
+                if (totalScore >= results[i].scoreRange[0] && totalScore <= results[i].scoreRange[1]) {
+                    result = results[i];
+                    break;
+                }
+            }
+            
+            // 显示结果描述
+            resultDescriptionEl.textContent = result.description;
+            resultDescriptionEl.style.borderLeft = `4px solid ${result.color}`;
+            
+            // 显示各维度分析
+            displayDimensionAnalysis();
+            
+            // 显示建议
+            displaySuggestions();
+            
+            // 显示行动计划
+            displayActionPlan();
+        }
+
+        // 显示各维度分析
+        function displayDimensionAnalysis() {
+            dimensionsContainerEl.innerHTML = '';
+            
+            dimensions.forEach(dim => {
+                const dimScore = dimensionScores[dim.id];
+                if (!dimScore || dimScore.count === 0) return;
+                
+                // 计算维度平均分（0-18分制）
+                const avgScore = (dimScore.total / dimScore.count) * 6;
+                const percentage = Math.min(avgScore / 18 * 100, 100);
+                
+                // 确定维度状态
+                let status = 'low';
+                if (avgScore > 6) status = 'medium';
+                if (avgScore > 12) status = 'high';
+                
+                const dimEl = document.createElement('div');
+                dimEl.className = 'dimension-card';
+                dimEl.style.borderLeftColor = dim.color;
+                
+                dimEl.innerHTML = `
+                    <div class="dimension-title">
+                        <span>${dim.name}</span>
+                        <span class="dimension-score">${avgScore.toFixed(1)}/18</span>
+                    </div>
+                    <div class="dimension-bar">
+                        <div class="dimension-progress" style="width: ${percentage}%; background: ${dim.color};"></div>
+                    </div>
+                    <div class="dimension-description">
+                        ${getDimensionDescription(dim.id, avgScore)}
+                    </div>
+                `;
+                
+                dimensionsContainerEl.appendChild(dimEl);
+            });
+        }
+
+        // 获取维度描述
+        function getDimensionDescription(dimId, score) {
+            if (score <= 6) {
+                return "在此方面表现良好，继续保持当前状态。";
+            } else if (score <= 12) {
+                return "在此方面存在一些困扰，需要适当关注和调整。";
+            } else {
+                return "在此方面存在明显困扰，建议重点关注和改善。";
+            }
+        }
+
+        // 显示建议
+        function displaySuggestions() {
+            suggestionsContentEl.innerHTML = '';
+            
+            dimensions.forEach(dim => {
+                const dimScore = dimensionScores[dim.id];
+                if (!dimScore || dimScore.count === 0) return;
+                
+                // 计算维度平均分
+                const avgScore = (dimScore.total / dimScore.count) * 6;
+                
+                // 确定建议类型
+                let suggestionType = 'low';
+                if (avgScore > 6) suggestionType = 'medium';
+                if (avgScore > 12) suggestionType = 'high';
+                
+                const dimSuggestion = dimensionSuggestions[dim.id];
+                if (!dimSuggestion) return;
+                
+                const suggestionEl = document.createElement('div');
+                suggestionEl.className = 'suggestion-category';
+                
+                suggestionEl.innerHTML = `
+                    <div class="category-title">
+                        <i class="${dimSuggestion.icon}"></i>
+                        <span>${dimSuggestion.title}</span>
+                    </div>
+                    <ul class="suggestion-list">
+                        ${dimSuggestion.suggestions[suggestionType].map(s => `<li>${s}</li>`).join('')}
+                    </ul>
+                `;
+                
+                suggestionsContentEl.appendChild(suggestionEl);
+            });
+        }
+
+        // 显示行动计划
+        function displayActionPlan() {
+            actionListEl.innerHTML = '';
+            
+            actionPlans.forEach(plan => {
+                const planEl = document.createElement('div');
+                planEl.className = 'action-item';
+                
+                planEl.innerHTML = `
+                    <div class="action-time">${plan.time}</div>
+                    <ul class="suggestion-list">
+                        ${plan.actions.map(a => `<li>${a}</li>`).join('')}
+                    </ul>
+                `;
+                
+                actionListEl.appendChild(planEl);
+            });
+        }
+
+        // 重新开始测评
+        function restartAssessment() {
+            currentPage = 0;
+            answers = new Array(questions.length).fill(null);
+            totalScore = 0;
+            dimensionScores = {};
+            
+            questionSection.style.display = 'block';
+            resultSection.style.display = 'none';
+            
+            initAssessment();
+        }
+
+        // 尝试从本地存储加载之前的答案
+        function loadSavedAnswers() {
+            const savedAnswers = localStorage.getItem('psychAssessmentAnswers');
+            if (savedAnswers) {
+                try {
+                    const parsedAnswers = JSON.parse(savedAnswers);
+                    if (Array.isArray(parsedAnswers)) {
+                        answers = parsedAnswers;
+                        
+                        // 计算已回答的问题数量
+                        const answeredCount = answers.filter(answer => answer !== null).length;
+                        if (answeredCount > 0) {
+                            // 跳转到第一个未回答的问题所在的页面
+                            const firstUnansweredIndex = answers.findIndex(answer => answer === null);
+                            if (firstUnansweredIndex !== -1) {
+                                currentPage = Math.floor(firstUnansweredIndex / questionsPerPage);
+                            }
+                            
+                            if (confirm('检测到您有未完成的测评，是否继续？')) {
+                                initAssessment();
+                                return;
+                            }
+                        }
+                    }
+                } catch (e) {
+                    console.error('加载保存的答案失败:', e);
+                }
+            }
+            
+            // 如果没有保存的答案或用户选择重新开始，则正常初始化
+            initAssessment();
+        }
+
+        // 事件监听
+        restartBtn.addEventListener('click', restartAssessment);
+
+        // 初始化测评
+        loadSavedAnswers();
+    </script>
+</body>
+</html>
